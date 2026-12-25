@@ -41,7 +41,12 @@ input{width:100%;background:#111;border:1px solid #333;color:#fff;border-radius:
 <header><img src="word.png" alt="STREETCODE"></header>
 <section class="hero"><img src="mark.png" alt=""><h1>NOT FOR<br>EVERYONE</h1><p>УЛИЦА ИМЕЕТ СВОЙ КОД</p></section>
 <div class="run"><div id="run"></div></div>
-<nav id="cats"></nav><main id="grid"></main>
+<div style="padding:16px 14px 0"><input id="q" type="search" placeholder="Поиск"></div><nav id="cats"></nav><main id="grid"></main>
+<section style="padding:28px 16px;color:#999;line-height:1.7">
+<h3 style="color:#fff;font-size:13px">Доставка и оплата</h3><p>Стоимость, сроки и способ оплаты подтвердим после заказа.</p>
+<h3 style="color:#fff;font-size:13px;margin-top:18px">Размеры</h3><p>Не уверены в размере? Напишите нам, подскажем по замерам.</p>
+<a id="wa" style="display:none;color:#fff;margin-top:18px">Написать в WhatsApp →</a></section>
+<div id="view" style="display:none;position:fixed;inset:0;background:#000;z-index:5;overflow:auto;padding:16px"></div>
 <button id="bar" class="on"></button>
 <div id="sheet"><button id="close">← Назад</button><h2 style="margin-top:20px">Корзина</h2><div id="items"></div>
 <input id="name" placeholder="Имя"><input id="phone" type="tel" placeholder="Телефон"><input id="city" placeholder="Город и адрес">
@@ -54,19 +59,39 @@ $('#run').textContent='STREETCODE ✦ NEW DROP ✦ LIMITED ✦ '.repeat(12);
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
 function draw(){
  $('#cats').replaceChildren(...['Всё',...new Set(P.map(p=>p.cat))].map(c=>{const b=el('button',c==cat?'on':'',c);b.onclick=()=>{cat=c;draw()};return b}));
- $('#grid').replaceChildren(...P.filter(p=>cat=='Всё'||p.cat==cat).map(p=>{
+ $('#grid').replaceChildren(...P.filter(p=>(cat=='Всё'||p.cat==cat)&&p.name.toLowerCase().includes($('#q').value.trim().toLowerCase())).map(p=>{
   const d=el('div','card'),pic=el('div','pic'),i=el('img',p.photo?'ph':'');i.src=p.photo||'mark.png';pic.append(i);if(p.tag)pic.append(el('span','tag',p.tag));
-  const s=el('div','sizes');p.sizes.forEach(z=>{const b=el('button','','+ '+z);b.onclick=()=>{const k=p.id+'|'+z;cart[k]=(cart[k]||0)+1;tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('medium');bar()};s.append(b)});
-  d.append(pic,el('h3','',p.name),el('div','price',fmt(p.price)),s);return d}))}
+  const s=el('div','sizes');p.sizes.forEach(z=>{const b=el('button','','+ '+z);b.onclick=()=>add(p,z);s.append(b)});
+  pic.onclick=()=>open_(p,d);d.append(pic,el('h3','',p.name),el('div','price',fmt(p.price)),s);if(p.desc){const t=el('p','',p.desc);t.style.cssText='color:#999;font-size:12px;margin:8px 2px';d.append(t)};return d}))}
+$('#q').oninput=()=>draw();
+function open_(p,card){const v=$('#view'),back=el('button','','← Назад'),c=card.cloneNode(true);back.onclick=()=>v.style.display='none';
+ c.style.marginTop='14px';c.querySelectorAll('.sizes button').forEach((b,i)=>b.onclick=()=>{add(p,p.sizes[i]);v.style.display='none'});
+ v.replaceChildren(back,c);v.style.display='block';v.scrollTop=0}
+function add(p,z){const k=p.id+'|'+z;cart[k]=(cart[k]||0)+1;tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('medium');bar()}
 const find=k=>P.find(p=>p.id==k.split('|')[0]);
 function total(){return Object.entries(cart).reduce((a,[k,q])=>a+find(k).price*q,0)}
-function bar(){const n=Object.values(cart).reduce((a,b)=>a+b,0);$('#bar').style.display=n?'block':'none';$('#bar').textContent=`КОРЗИНА · ${n} · ${fmt(total())}`}
+function bar(){try{localStorage.setItem('cart',JSON.stringify(cart))}catch(e){}const n=Object.values(cart).reduce((a,b)=>a+b,0);$('#bar').style.display=n?'block':'none';$('#bar').textContent=`КОРЗИНА · ${n} · ${fmt(total())}`}
 function items(){$('#items').replaceChildren(...Object.entries(cart).map(([k,q])=>{const r=el('div','row'),b=el('button','','−');b.onclick=()=>{if(!--cart[k])delete cart[k];bar();items()};r.append(el('span','',`${find(k).name} · ${k.split('|')[1]} × ${q}`),b);return r}),el('h3','row','Итого: '+fmt(total())))}
 $('#bar').onclick=()=>{items();$('#sheet').style.display='block'};
 $('#close').onclick=()=>$('#sheet').style.display='none';
 $('#send').onclick=()=>{
  const o={name:$('#name').value.trim(),phone:$('#phone').value.trim(),city:$('#city').value.trim(),items:Object.entries(cart).map(([k,q])=>[...k.split('|'),q])};
  if(!o.items.length||!o.name||!o.phone||!o.city)return alert('Добавь товар и заполни все поля');
+ if(WHATSAPP){const t=['Заказ STREETCODE',...Object.entries(cart).map(([k,q])=>`• ${find(k).name} / ${k.split('|')[1]} × ${q}`),'Итого: '+fmt(total()),o.name,o.phone,o.city].join('\n'),u='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(t);tg&&tg.openLink&&tg.platform!=='unknown'?tg.openLink(u):location.href=u;return}
  if(tg&&tg.initData!==undefined&&tg.platform!=='unknown')tg.sendData(JSON.stringify(o));else alert('Заказы отправляются только из Telegram')};
-fetch('products.json').then(r=>r.json()).then(d=>{P=d;draw()});
+// Ссылка на Google Таблицу, опубликованную как CSV. Вставь между кавычками.
+const SHEET_URL='';
+// Номер WhatsApp для заказов: только цифры, например 77001234567
+const WHATSAPP='77029133440';
+if(WHATSAPP){$('#wa').href='https://wa.me/'+WHATSAPP;$('#wa').style.display='block'}
+function csv(t){const R=[[]];let v='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+ if(q){if(c=='"'){if(t[i+1]=='"'){v+=c;i++}else q=false}else v+=c}
+ else if(c=='"')q=true;else if(c==','){R[R.length-1].push(v);v=''}
+ else if(c=='\n'){R[R.length-1].push(v);v='';R.push([])}else if(c!='\r')v+=c}
+ R[R.length-1].push(v);return R}
+function rows(t){const[h,...r]=csv(t);return r.map(x=>Object.fromEntries(h.map((k,i)=>[k.trim().toLowerCase(),(x[i]||'').trim()])))
+ .filter(o=>o.id&&o['название']&&!['нет','false','ложь'].includes((o['показать']||o['наличие']||'').toLowerCase()))
+ .map(o=>({id:o.id,name:o['название'],cat:o['категория']||'Другое',price:+o['цена'].replace(/\D/g,''),sizes:(o['размеры']||'ONE').split(/[ ,;/]+/).filter(Boolean),tag:o['метка'],photo:o['фото'],desc:o['описание']}))}
+(SHEET_URL?fetch(SHEET_URL,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(rows):fetch('products.json').then(r=>r.json()))
+.then(d=>{P=d;try{const c=JSON.parse(localStorage.getItem('cart'))||{};for(const k in c){const g=find(k);if(g&&g.sizes.includes(k.split('|')[1]))cart[k]=c[k]}}catch(e){}draw();bar()}).catch(()=>$('#grid').textContent='Каталог не загрузился. Откройте магазин ещё раз.');
 </script></body></html>
