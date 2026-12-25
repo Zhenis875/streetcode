@@ -1,0 +1,72 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>STREETCODE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;900&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;font:400 14px Manrope,sans-serif;padding-bottom:90px}
+h1,h2,h3,.u,button{font-family:Unbounded,sans-serif}
+#intro{position:fixed;inset:0;background:#000;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;animation:out .6s 2.2s forwards}
+#intro .m{width:55%;max-width:260px;animation:spin 2.2s cubic-bezier(.2,.8,.2,1)}
+#intro .w{width:70%;max-width:320px;animation:up 1s .7s both}
+@keyframes spin{from{transform:rotate(-360deg) scale(.2);opacity:0}}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+@keyframes out{to{opacity:0;visibility:hidden}}
+header{display:flex;justify-content:center;padding:18px}header img{height:22px}
+.hero{position:relative;text-align:center;padding:44px 16px;overflow:hidden}
+.hero img{position:absolute;width:320px;left:50%;top:50%;margin:-156px 0 0 -160px;opacity:.14;animation:rot 40s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.hero h1{position:relative;font-size:38px;font-weight:900;line-height:1.05}
+.hero p{position:relative;color:#999;margin-top:12px;letter-spacing:4px;font-size:11px}
+.run{background:#fff;color:#000;overflow:hidden;white-space:nowrap;padding:9px 0;font-weight:900;font-size:11px}
+.run div{display:inline-block;animation:run 14s linear infinite}@keyframes run{to{transform:translateX(-50%)}}
+nav{display:flex;gap:8px;overflow-x:auto;padding:18px 14px}
+button{cursor:pointer;border:1px solid #333;background:none;color:#fff;border-radius:40px;padding:10px 16px;font-size:11px;white-space:nowrap}
+button.on{background:#fff;color:#000;border-color:#fff}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px}
+.card{animation:up .5s both}
+.pic{aspect-ratio:3/4;border-radius:14px;background:radial-gradient(circle at 50% 35%,#2b2b2b,#0b0b0b);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pic img{width:58%;opacity:.85}.pic img.ph{width:100%;height:100%;object-fit:cover;opacity:1}
+.tag{position:absolute;top:8px;left:8px;background:#fff;color:#000;font-size:9px;font-weight:900;padding:4px 8px;border-radius:20px}
+.card h3{font-size:11px;font-weight:500;margin:9px 2px 3px}.price{font-weight:700;margin:0 2px 7px}
+.sizes{display:flex;flex-wrap:wrap;gap:4px}.sizes button{padding:6px 9px;font-size:10px}
+#bar{position:fixed;bottom:12px;left:12px;right:12px;display:none;padding:18px;font-weight:900;z-index:3}
+#sheet{position:fixed;inset:0;background:#000;z-index:4;overflow:auto;padding:20px;display:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #222;padding:14px 0}
+input{width:100%;background:#111;border:1px solid #333;color:#fff;border-radius:12px;padding:14px;margin-top:10px;font-size:16px}
+.big{width:100%;padding:17px;margin-top:14px}
+</style></head><body>
+<div id="intro"><img class="m" src="mark.png" alt=""><img class="w" src="word.png" alt="STREETCODE"></div>
+<header><img src="word.png" alt="STREETCODE"></header>
+<section class="hero"><img src="mark.png" alt=""><h1>NOT FOR<br>EVERYONE</h1><p>УЛИЦА ИМЕЕТ СВОЙ КОД</p></section>
+<div class="run"><div id="run"></div></div>
+<nav id="cats"></nav><main id="grid"></main>
+<button id="bar" class="on"></button>
+<div id="sheet"><button id="close">← Назад</button><h2 style="margin-top:20px">Корзина</h2><div id="items"></div>
+<input id="name" placeholder="Имя"><input id="phone" type="tel" placeholder="Телефон"><input id="city" placeholder="Город и адрес">
+<button id="send" class="on big">ОФОРМИТЬ ЗАКАЗ</button></div>
+<script>
+const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#000000');tg.setBackgroundColor('#000000')}catch(e){}}
+const $=s=>document.querySelector(s),fmt=n=>n.toLocaleString('ru-RU')+' ₸';
+let P=[],cart={},cat='Всё';
+$('#run').textContent='STREETCODE ✦ NEW DROP ✦ LIMITED ✦ '.repeat(12);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+function draw(){
+ $('#cats').replaceChildren(...['Всё',...new Set(P.map(p=>p.cat))].map(c=>{const b=el('button',c==cat?'on':'',c);b.onclick=()=>{cat=c;draw()};return b}));
+ $('#grid').replaceChildren(...P.filter(p=>cat=='Всё'||p.cat==cat).map(p=>{
+  const d=el('div','card'),pic=el('div','pic'),i=el('img',p.photo?'ph':'');i.src=p.photo||'mark.png';pic.append(i);if(p.tag)pic.append(el('span','tag',p.tag));
+  const s=el('div','sizes');p.sizes.forEach(z=>{const b=el('button','','+ '+z);b.onclick=()=>{const k=p.id+'|'+z;cart[k]=(cart[k]||0)+1;tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('medium');bar()};s.append(b)});
+  d.append(pic,el('h3','',p.name),el('div','price',fmt(p.price)),s);return d}))}
+const find=k=>P.find(p=>p.id==k.split('|')[0]);
+function total(){return Object.entries(cart).reduce((a,[k,q])=>a+find(k).price*q,0)}
+function bar(){const n=Object.values(cart).reduce((a,b)=>a+b,0);$('#bar').style.display=n?'block':'none';$('#bar').textContent=`КОРЗИНА · ${n} · ${fmt(total())}`}
+function items(){$('#items').replaceChildren(...Object.entries(cart).map(([k,q])=>{const r=el('div','row'),b=el('button','','−');b.onclick=()=>{if(!--cart[k])delete cart[k];bar();items()};r.append(el('span','',`${find(k).name} · ${k.split('|')[1]} × ${q}`),b);return r}),el('h3','row','Итого: '+fmt(total())))}
+$('#bar').onclick=()=>{items();$('#sheet').style.display='block'};
+$('#close').onclick=()=>$('#sheet').style.display='none';
+$('#send').onclick=()=>{
+ const o={name:$('#name').value.trim(),phone:$('#phone').value.trim(),city:$('#city').value.trim(),items:Object.entries(cart).map(([k,q])=>[...k.split('|'),q])};
+ if(!o.items.length||!o.name||!o.phone||!o.city)return alert('Добавь товар и заполни все поля');
+ if(tg&&tg.initData!==undefined&&tg.platform!=='unknown')tg.sendData(JSON.stringify(o));else alert('Заказы отправляются только из Telegram')};
+fetch('products.json').then(r=>r.json()).then(d=>{P=d;draw()});
+</script></body></html>

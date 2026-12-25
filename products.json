@@ -1,0 +1,6 @@
+[
+ {"id":"h1","name":"Худи CODE Black","cat":"Худи","price":24990,"sizes":["S","M","L","XL"],"tag":"NEW","photo":""},
+ {"id":"t1","name":"Футболка Tag Oversize","cat":"Футболки","price":11990,"sizes":["S","M","L","XL"],"tag":"HIT","photo":""},
+ {"id":"p1","name":"Карго Street","cat":"Штаны","price":22990,"sizes":["S","M","L"],"tag":"","photo":""},
+ {"id":"a1","name":"Кепка Circle","cat":"Аксессуары","price":8990,"sizes":["ONE"],"tag":"DROP","photo":""}
+]
