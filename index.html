@@ -36,6 +36,7 @@ button.on{background:#fff;color:#000;border-color:#fff}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #222;padding:14px 0}
 input{width:100%;background:#111;border:1px solid #333;color:#fff;border-radius:12px;padding:14px;margin-top:10px;font-size:16px}
 .big{width:100%;padding:17px;margin-top:14px}
+.gal{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory}.pic .gal img.ph{flex:0 0 100%;scroll-snap-align:start}.hint{color:#777;font-size:11px;text-align:center;margin-top:8px}
 </style></head><body>
 <div id="intro"><img class="m" src="mark.png" alt=""><img class="w" src="word.png" alt="STREETCODE"></div>
 <header><img src="word.png" alt="STREETCODE"></header>
@@ -57,15 +58,17 @@ const $=s=>document.querySelector(s),fmt=n=>n.toLocaleString('ru-RU')+' ₸';
 let P=[],cart={},cat='Всё';
 $('#run').textContent='STREETCODE ✦ NEW DROP ✦ LIMITED ✦ '.repeat(12);
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+function ph(p){return p.photos||(p.photo?p.photo.split(/[\s,;]+/).filter(Boolean):[])}
 function draw(){
  $('#cats').replaceChildren(...['Всё',...new Set(P.map(p=>p.cat))].map(c=>{const b=el('button',c==cat?'on':'',c);b.onclick=()=>{cat=c;draw()};return b}));
  $('#grid').replaceChildren(...P.filter(p=>(cat=='Всё'||p.cat==cat)&&p.name.toLowerCase().includes($('#q').value.trim().toLowerCase())).map(p=>{
-  const d=el('div','card'),pic=el('div','pic'),i=el('img',p.photo?'ph':'');i.src=p.photo||'mark.png';pic.append(i);if(p.tag)pic.append(el('span','tag',p.tag));
+  const d=el('div','card'),pic=el('div','pic'),i=el('img',ph(p)[0]?'ph':'');i.src=ph(p)[0]||'mark.png';pic.append(i);if(p.tag)pic.append(el('span','tag',p.tag));
   const s=el('div','sizes');p.sizes.forEach(z=>{const b=el('button','','+ '+z);b.onclick=()=>add(p,z);s.append(b)});
   pic.onclick=()=>open_(p,d);d.append(pic,el('h3','',p.name),el('div','price',fmt(p.price)),s);if(p.desc){const t=el('p','',p.desc);t.style.cssText='color:#999;font-size:12px;margin:8px 2px';d.append(t)};return d}))}
 $('#q').oninput=()=>draw();
 function open_(p,card){const v=$('#view'),back=el('button','','← Назад'),c=card.cloneNode(true);back.onclick=()=>v.style.display='none';
  c.style.marginTop='14px';c.querySelectorAll('.sizes button').forEach((b,i)=>b.onclick=()=>{add(p,p.sizes[i]);v.style.display='none'});
+ if(ph(p).length>1){const g=el('div','gal');ph(p).forEach(u=>{const i=el('img','ph');i.src=u;g.append(i)});const box=c.querySelector('.pic');box.querySelector('img').remove();box.prepend(g);c.insertBefore(el('p','hint','Листайте фото → '+ph(p).length),box.nextSibling)}
  v.replaceChildren(back,c);v.style.display='block';v.scrollTop=0}
 function add(p,z){const k=p.id+'|'+z;cart[k]=(cart[k]||0)+1;tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('medium');bar()}
 const find=k=>P.find(p=>p.id==k.split('|')[0]);
@@ -89,9 +92,11 @@ function csv(t){const R=[[]];let v='',q=false;for(let i=0;i<t.length;i++){const 
  else if(c=='"')q=true;else if(c==','){R[R.length-1].push(v);v=''}
  else if(c=='\n'){R[R.length-1].push(v);v='';R.push([])}else if(c!='\r')v+=c}
  R[R.length-1].push(v);return R}
+// обычную ссылку Google Диска превращаем в прямую картинку
+function drive(u){const m=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*?id=)([\w-]+)/.exec(u||'');return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1000':u}
 function rows(t){const[h,...r]=csv(t);return r.map(x=>Object.fromEntries(h.map((k,i)=>[k.trim().toLowerCase(),(x[i]||'').trim()])))
  .filter(o=>o.id&&o['название']&&!['нет','false','ложь'].includes((o['показать']||o['наличие']||'').toLowerCase()))
- .map(o=>({id:o.id,name:o['название'],cat:o['категория']||'Другое',price:+o['цена'].replace(/\D/g,''),sizes:(o['размеры']||'ONE').split(/[ ,;/]+/).filter(Boolean),tag:o['метка'],photo:o['фото'],desc:o['описание']}))}
+ .map(o=>({id:o.id,name:o['название'],cat:o['категория']||'Другое',price:+o['цена'].replace(/\D/g,''),sizes:(o['размеры']||'ONE').split(/[ ,;/]+/).filter(Boolean),tag:o['метка'],photos:(o['фото']||'').split(/[\s,;]+/).filter(Boolean).map(drive),desc:o['описание']}))}
 (SHEET_URL?fetch(SHEET_URL,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(rows):fetch('products.json').then(r=>r.json()))
 .then(d=>{P=d;try{const c=JSON.parse(localStorage.getItem('cart'))||{};for(const k in c){const g=find(k);if(g&&g.sizes.includes(k.split('|')[1]))cart[k]=c[k]}}catch(e){}draw();bar()}).catch(()=>$('#grid').textContent='Каталог не загрузился. Откройте магазин ещё раз.');
 </script></body></html>
