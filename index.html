@@ -45,7 +45,7 @@ input{width:100%;background:#111;border:1px solid #333;color:#fff;border-radius:
 <section style="padding:28px 16px;color:#999;line-height:1.7">
 <h3 style="color:#fff;font-size:13px">Доставка и оплата</h3><p>Стоимость, сроки и способ оплаты подтвердим после заказа.</p>
 <h3 style="color:#fff;font-size:13px;margin-top:18px">Размеры</h3><p>Не уверены в размере? Напишите нам, подскажем по замерам.</p>
-<a id="wa" style="display:none;color:#fff;margin-top:18px">Написать в WhatsApp →</a></section>
+<a id="wa" style="display:none;color:#fff;margin-top:18px">WhatsApp: +7 702 913 34 40 →</a></section>
 <div id="view" style="display:none;position:fixed;inset:0;background:#000;z-index:5;overflow:auto;padding:16px"></div>
 <button id="bar" class="on"></button>
 <div id="sheet"><button id="close">← Назад</button><h2 style="margin-top:20px">Корзина</h2><div id="items"></div>
@@ -80,7 +80,7 @@ $('#send').onclick=()=>{
  if(WHATSAPP){const t=['Заказ STREETCODE',...Object.entries(cart).map(([k,q])=>`• ${find(k).name} / ${k.split('|')[1]} × ${q}`),'Итого: '+fmt(total()),o.name,o.phone,o.city].join('\n'),u='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(t);tg&&tg.openLink&&tg.platform!=='unknown'?tg.openLink(u):location.href=u;return}
  if(tg&&tg.initData!==undefined&&tg.platform!=='unknown')tg.sendData(JSON.stringify(o));else alert('Заказы отправляются только из Telegram')};
 // Ссылка на Google Таблицу, опубликованную как CSV. Вставь между кавычками.
-const SHEET_URL='';
+const SHEET_URL='https://docs.google.com/spreadsheets/d/12P0GrP7tSotsVcOEDWKQ8FMNhZQyB0MGu8it0SAS9zI/gviz/tq?tqx=out:csv&headers=1';
 // Номер WhatsApp для заказов: только цифры, например 77001234567
 const WHATSAPP='77029133440';
 if(WHATSAPP){$('#wa').href='https://wa.me/'+WHATSAPP;$('#wa').style.display='block'}
